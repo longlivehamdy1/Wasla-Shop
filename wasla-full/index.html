@@ -13,6 +13,7 @@
     <meta name="apple-mobile-web-app-title" content="Wasla">
     <script>try{var _wl=localStorage.getItem('wasla_lang')||'ar';document.documentElement.setAttribute('lang',_wl);document.documentElement.setAttribute('dir',_wl==='en'?'ltr':'rtl')}catch(e){}</script>
     <script>try{var _a=localStorage.getItem('wasla_accent');if(_a)document.documentElement.setAttribute('data-accent',_a)}catch(e){}</script>
+    <script>try{var _t=localStorage.getItem('wasla_theme')==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',_t);document.documentElement.classList.toggle('w-light',_t==='light');var _mc=document.querySelector('meta[name="theme-color"]');if(_mc)_mc.setAttribute('content',_t==='light'?'#f1f4fb':'#0b0e1a')}catch(e){}</script>
     <!-- Chart.js للرسوم البيانية -->
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <!-- jsPDF للـ PDF -->
@@ -119,7 +120,7 @@
         /* ===== لوحة الفني على الموبايل: كروت كبيرة + سحب للتنفيذ ===== */
         @media (max-width: 700px) {
             #technicianRequestsContainer .table-responsive { overflow: visible; }
-            #technicianRequestsContainer table, #technicianRequestsContainer tbody, #technicianRequestsContainer tr, #technicianRequestsContainer td { display: block; width: 100%; }
+            #technicianRequestsContainer table, #technicianRequestsContainer tbody, #technicianRequestsContainer tr, #technicianRequestsContainer td { display: block; width: 100%; min-width: 0 !important; max-width: 100% !important; }
             #technicianRequestsContainer thead { display: none; }
             #technicianRequestsContainer tr { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 12px; margin-bottom: 12px; touch-action: pan-y; }
             #technicianRequestsContainer td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border: none; text-align: right; max-width: none !important; }
@@ -2037,6 +2038,266 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
 @media(prefers-reduced-motion:reduce){#managerPanel .tab-content,#managerStats .stat-card,#managerTabs .tab-btn{animation:none!important;transition:none!important}}
 </style>
 
+<style id="wasla-theme-light">
+/* ============================================================
+   Wasla Theme System (v9): وضع فاتح كامل + عناصر الواجهة الجديدة
+   ============================================================ */
+html { color-scheme: dark; }
+html.w-light, html[data-theme="light"] { color-scheme: light; --m-bg:#eef1f8; --m-card:#ffffff; --m-card2:#f4f6fc; --m-line:rgba(30,40,90,.14); --m-mut:#5b6486; --m-txt:#1f2440; }
+/* انتقال ناعم أثناء تبديل الوضع فقط */
+html.w-theme-anim, html.w-theme-anim body, html.w-theme-anim #loginScreen, html.w-theme-anim .container, html.w-theme-anim .card, html.w-theme-anim .stat-card, html.w-theme-anim .user-card, html.w-theme-anim #managerPanel, html.w-theme-anim .wasla-glass-hero, html.w-theme-anim .login-box, html.w-theme-anim .login-box input, html.w-theme-anim .w-hbtn, html.w-theme-anim .w-thm, html.w-theme-anim .header, html.w-theme-anim .footer, html.w-theme-anim .search-box, html.w-theme-anim .modal-content, html.w-theme-anim .tab-content, html.w-theme-anim .toast, html.w-theme-anim #mBar, html.w-theme-anim #mNav, html.w-theme-anim #mSheet .m-pn, html.w-theme-anim #botBox, html.w-theme-anim .chart-box, html.w-theme-anim table, html.w-theme-anim th, html.w-theme-anim td { transition: background-color .3s ease, color .3s ease, border-color .3s ease, box-shadow .3s ease !important; }
+html[data-accent] { --m-red: var(--ac1, #ff5b5b); }
+html[data-accent] .btn:not([class*="btn-"]) { color: #fff !important; }
+
+/* ===== زر تبديل الوضع (الهيدر + شاشة الدخول + الإعدادات) ===== */
+.w-theme-fab { position: fixed; top: 18px; inset-inline-start: 18px; z-index: 30; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(18,24,46,.72); color: #fff; font-size: 21px; line-height: 1; cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(0,0,0,.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+.w-theme-fab:hover { transform: translateY(-2px) scale(1.05); }
+.w-theme-fab:active { transform: scale(.94); }
+html.w-light .w-theme-fab { background: rgba(255,255,255,.92); color: #1f2440; border-color: rgba(30,40,90,.14); box-shadow: 0 10px 26px rgba(60,70,130,.16); }
+body.login-mode .chat-float-btn, body.login-mode #botFab, body.login-mode #botBox { display: none !important; }
+body:has(#mSheet.open) .chat-float-btn { opacity: 0; pointer-events: none; }
+#userDisplay { color: #8892b0; font-size: 13px; font-weight: 600; }
+html.w-light body:not(.login-mode) #userDisplay { color: #5b6486; }
+#wThemeBtn { min-width: 42px; padding-inline: 8px; font-size: 15px; line-height: 1.3; }
+html.w-light body:not(.login-mode) .w-hbtn { background: #ffffff !important; color: #2b3350 !important; border-color: rgba(30,40,90,.16) !important; box-shadow: 0 2px 8px rgba(60,70,130,.08); }
+html.w-light body:not(.login-mode) .w-hbtn:hover { background: rgba(var(--acrgb,255,91,91),.08) !important; border-color: rgba(var(--acrgb,255,91,91),.4) !important; color: #141a30 !important; }
+.w-theme-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.w-thm { flex: 1 1 130px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #ccd6f6; border-radius: 14px; padding: 11px 14px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s; }
+.w-thm:hover { border-color: rgba(var(--acrgb,255,91,91),.55); }
+.w-thm.on { background: linear-gradient(135deg, var(--ac1,#ff5b5b), var(--ac2,#c0392b)); border-color: transparent; color: #fff; box-shadow: 0 8px 20px rgba(var(--acrgb,255,91,91),.3); }
+html.w-light body:not(.login-mode) .w-thm { background: #fff; border-color: rgba(30,40,90,.14); color: #2b3350; }
+html.w-light body:not(.login-mode) .w-thm.on { background: linear-gradient(135deg, var(--ac1,#ff5b5b), var(--ac2,#c0392b)) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 8px 20px rgba(var(--acrgb,255,91,91),.3); }
+
+/* ===== مساعد وصلة (الشات بوت) ===== */
+#botFab { position: fixed; bottom: calc(88px + env(safe-area-inset-bottom,0px)); inset-inline-end: 14px; z-index: 9997; width: 54px; height: 54px; border: 0; border-radius: 50%; background: linear-gradient(135deg, var(--ac1,#ff5b5b), var(--ac2,#c0392b)); color: #fff; font-size: 26px; box-shadow: 0 6px 20px rgba(0,0,0,.4); cursor: pointer; transition: transform .2s ease; }
+#botFab:hover { transform: scale(1.06); }
+#botFab:active { transform: scale(.94); }
+#botBox { position: fixed; bottom: calc(88px + env(safe-area-inset-bottom,0px)); inset-inline-end: 14px; z-index: 9998; width: min(340px, calc(100vw - 28px)); height: min(460px, 70vh); background: #121a33; color: #ccd6f6; border: 1px solid #2a3355; border-radius: 18px; box-shadow: 0 10px 32px rgba(0,0,0,.55); flex-direction: column; overflow: hidden; direction: rtl; }
+#botBox .bot-head { padding: 11px 14px; background: #1a2140; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+#botBox .bot-head button { background: none; border: 0; color: #ccd6f6; font-size: 18px; cursor: pointer; line-height: 1; padding: 2px 6px; }
+#botMsgs { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+#botMsgs .bot-msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; white-space: pre-line; line-height: 1.6; align-self: flex-start; background: #222c52; color: #e6ebff; }
+#botMsgs .bot-msg.me { align-self: flex-end; background: linear-gradient(135deg, var(--ac1,#ff5b5b), var(--ac2,#c0392b)); color: #fff; }
+#botChips { padding: 4px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+#botChips .bot-chip { border: 1px solid #2a3355; background: #1a2140; color: #ccd6f6; border-radius: 14px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+#botChips .bot-chip:hover { border-color: var(--ac1, #ff5b5b); }
+#botBox .bot-input-row { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #2a3355; }
+#botBox .bot-input-row input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 18px; border: 1px solid #2a3355; background: #0b0e1a; color: #ccd6f6; font-size: 14px; outline: none; }
+#botBox .bot-input-row input:focus { border-color: var(--ac1, #ff5b5b); }
+#botBox .bot-input-row button { border: 0; border-radius: 18px; background: #22c55e; color: #fff; padding: 0 14px; font-weight: 700; cursor: pointer; }
+html.w-light #botBox { background: #ffffff; color: #1f2440; border-color: rgba(30,40,90,.14); box-shadow: 0 14px 38px rgba(60,70,130,.22); }
+html.w-light #botBox .bot-head { background: #f1f4fb; color: #1f2440; }
+html.w-light #botBox .bot-head button { color: #1f2440; }
+html.w-light #botMsgs .bot-msg { background: #eef1fa; color: #1f2440; }
+html.w-light #botMsgs .bot-msg.me { color: #fff; }
+html.w-light #botChips .bot-chip { background: #f4f6fc; border-color: rgba(30,40,90,.16); color: #2b3350; }
+html.w-light #botBox .bot-input-row { border-top-color: rgba(30,40,90,.1); }
+html.w-light #botBox .bot-input-row input { background: #f6f8fd; border-color: rgba(30,40,90,.16); color: #1f2440; }
+@media (max-width: 768px) {
+  #botFab { bottom: calc(94px + env(safe-area-inset-bottom,0px)); }
+  #botBox { bottom: calc(94px + env(safe-area-inset-bottom,0px)); }
+  .w-theme-fab { top: 14px; inset-inline-start: auto; inset-inline-end: 14px; width: 42px; height: 42px; font-size: 19px; }
+}
+
+/* ============================================================
+   الوضع الفاتح: شاشة الدخول + الصفحة التعريفية
+   ============================================================ */
+html.w-light body.login-mode { background: radial-gradient(900px circle at 90% -10%, rgba(var(--acrgb,255,91,91),.14), transparent 60%), radial-gradient(800px circle at 0% 105%, rgba(26,140,255,.12), transparent 60%), linear-gradient(160deg, #f5f7fe 0%, #eef1fa 55%, #fbf3f4 100%) !important; color: #1f2440; }
+html.w-light #lgNet { opacity: .5; }
+html.w-light #wSplash { background: radial-gradient(700px circle at 50% 40%, rgba(var(--acrgb,255,91,91),.16), transparent 60%), #f4f6fc; }
+html.w-light .wsp-name { color: #141a30; }
+html.w-light .wsp-tag { color: #5b6486; }
+html.w-light .wsp-bar { background: rgba(30,40,90,.1); }
+html.w-light .lg-title { color: #141a30; }
+html.w-light body.login-mode .lg-rot { color: #4d587a; }
+html.w-light body.login-mode .lg-rot b { color: var(--ac2, #b31011); }
+html.w-light body.login-mode .lg-lead { color: #5b6486; }
+html.w-light body.login-mode .lg-track .service-chip { color: #2b3350; background: rgba(255,255,255,.9); border-color: rgba(30,40,90,.12); box-shadow: 0 4px 14px rgba(60,70,130,.07); }
+html.w-light body.login-mode .lg-track .service-chip:hover { background: rgba(var(--acrgb,255,91,91),.09); border-color: rgba(var(--acrgb,255,91,91),.45); }
+html.w-light body.login-mode .lg-hero .track-btn-wrap .btn { background: #fff; border: 1px solid rgba(30,40,90,.18); color: #2b3350; box-shadow: 0 6px 16px rgba(60,70,130,.08); }
+html.w-light body.login-mode .lg-hero .track-btn-wrap .btn:hover { border-color: var(--ac1,#ff5b5b); background: rgba(var(--acrgb,255,91,91),.08); color: #141a30; }
+html.w-light body.login-mode .login-box { background: linear-gradient(160deg, #ffffff, #f6f8fd); border: 1px solid rgba(30,40,90,.1); box-shadow: 0 30px 80px rgba(60,70,130,.18), 0 0 0 1px rgba(255,255,255,.8) inset; }
+html.w-light body.login-mode .login-box::before { display: block; opacity: .65; }
+html.w-light body.login-mode .login-box h2 { color: #141a30; -webkit-text-fill-color: #141a30; background: none; }
+html.w-light body.login-mode .login-sub { color: #5b6486; }
+html.w-light body.login-mode .login-box input:not([type="checkbox"]) { background: #f4f6fc; border: 1px solid rgba(30,40,90,.14); color: #141a30; }
+html.w-light body.login-mode .login-box input::placeholder { color: #8b93b3; }
+html.w-light body.login-mode .login-box input:focus { background: #fff; border-color: var(--ac1,#ff5b5b); box-shadow: 0 0 0 4px rgba(var(--acrgb,255,91,91),.15); }
+html.w-light body.login-mode .password-wrapper .toggle-password { color: #5b6486; }
+html.w-light body.login-mode .login-options-row { color: #5b6486; }
+html.w-light body.login-mode .forgot-link, html.w-light body.login-mode .auth-switch a { color: var(--ac2,#b31011); }
+html.w-light body.login-mode .auth-switch { color: #5b6486; }
+html.w-light body.login-mode .login-submit-btn { background: linear-gradient(90deg, var(--ac1,#ff5b5b), var(--ac2,#c0392b)); color: #fff; box-shadow: 0 12px 28px rgba(var(--acrgb,255,91,91),.3); }
+html.w-light body.login-mode .login-submit-btn:hover { box-shadow: 0 16px 36px rgba(var(--acrgb,255,91,91),.4); }
+html.w-light body.login-mode .login-error { color: #c0392b; }
+html.w-light .lg-scroll-cue { border-color: rgba(30,40,90,.3); }
+html.w-light .lg-h { color: #141a30; }
+html.w-light .lg-sub { color: #5b6486; }
+html.w-light .lg-line { background: rgba(30,40,90,.1); }
+html.w-light .lg-step b { color: #141a30; }
+html.w-light .lg-step p { color: #5b6486; }
+html.w-light .lg-step-dot { box-shadow: 0 8px 20px rgba(34,197,94,.2); }
+
+/* ============================================================
+   الوضع الفاتح: لوحة التحكم
+   ============================================================ */
+html.w-light body:not(.login-mode) { background: radial-gradient(900px circle at 92% -8%, rgba(var(--acrgb,255,91,91),.13), transparent 60%), radial-gradient(800px circle at 0% 105%, rgba(26,140,255,.11), transparent 60%), linear-gradient(135deg, #eef1f9 0%, #f7f3f7 100%) !important; background-attachment: fixed !important; color: #1f2440; }
+html.w-light body:not(.login-mode) .container { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+html.w-light #wNet { opacity: .3; }
+html.w-light .w-aurora i { opacity: .12 !important; }
+html.w-light body:not(.login-mode) .brand-sub, html.w-light body:not(.login-mode) .header h1 .brand-tagline { color: #5b6486 !important; -webkit-text-fill-color: #5b6486 !important; }
+
+/* لوحة المدير الزجاجية */
+html.w-light #managerPanel { border-color: rgba(30,40,90,.1) !important; background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.66) 55%), rgba(255,255,255,.72) !important; box-shadow: 0 24px 60px rgba(60,70,130,.14), inset 0 1px 0 rgba(255,255,255,.9) !important; }
+html.w-light #managerPanel:before { background: radial-gradient(ellipse at 100% 0%, rgba(var(--acrgb,243,189,104),.10), transparent 42%), radial-gradient(ellipse at 0% 35%, rgba(73,172,235,.09), transparent 38%); }
+html.w-light #managerPanel>.wasla-manager-title { color: #141a30 !important; }
+html.w-light .wasla-glass-hero { border-color: rgba(30,40,90,.1); background: linear-gradient(112deg, #ffffff, #f6f8ff 55%, #fff8f0), radial-gradient(circle at 78% 20%, rgba(243,189,104,.2), transparent 38%); box-shadow: inset 0 1px 0 #fff, 0 14px 30px rgba(60,70,130,.08); }
+html.w-light .wasla-glass-hero:after { border-color: rgba(30,40,90,.06); box-shadow: 0 0 0 28px rgba(30,40,90,.02), 0 0 0 58px rgba(30,40,90,.015); }
+html.w-light .wasla-hero-eyebrow { color: #a8731a; }
+html.w-light .wasla-glass-hero h2 { color: #141a30; }
+html.w-light .wasla-glass-hero p { color: #4d587a; }
+html.w-light .wasla-hero-mark { border-color: rgba(30,40,90,.1); background: linear-gradient(145deg, #fff, #eef2fb); box-shadow: 8px 10px 22px rgba(60,70,130,.12), inset 0 1px 0 #fff; }
+html.w-light .wasla-hero-mark span { color: #141a30; text-shadow: none; }
+html.w-light #managerTabs { border-color: rgba(30,40,90,.08); background: rgba(30,40,90,.045); box-shadow: none; }
+html.w-light #managerTabs .tab-btn { color: #4d587a !important; }
+html.w-light #managerTabs .tab-btn:hover { background: rgba(255,255,255,.78) !important; color: #141a30 !important; border-color: rgba(30,40,90,.08) !important; }
+html.w-light #managerTabs .tab-btn.active { color: #fff !important; background: linear-gradient(135deg, var(--ac1,#ff5b5b), var(--ac2,#c0392b)) !important; box-shadow: 0 7px 18px rgba(var(--acrgb,255,91,91),.28), inset 0 1px 0 rgba(255,255,255,.35) !important; border-color: transparent !important; }
+html.w-light #managerStats .stat-card { border-color: rgba(30,40,90,.08) !important; background: #fff !important; box-shadow: 0 10px 24px rgba(60,70,130,.08) !important; }
+html.w-light #managerStats .stat-card:before { background: linear-gradient(180deg, var(--ac1,#ff5b5b), var(--ac2,#c0392b)); }
+html.w-light #managerStats .stat-card:hover { border-color: rgba(var(--acrgb,255,91,91),.35) !important; box-shadow: 0 16px 32px rgba(60,70,130,.14) !important; }
+html.w-light #managerStats .number { color: #141a30 !important; }
+html.w-light #managerStats .label { color: #5b6486 !important; }
+html.w-light #manager-dashboard .chart-box { border-color: rgba(30,40,90,.08) !important; background: #fff !important; box-shadow: 0 10px 24px rgba(60,70,130,.08) !important; }
+html.w-light #manager-dashboard .chart-box h3 { color: #141a30 !important; }
+html.w-light #managerPanel .card, html.w-light #managerPanel .user-form-card, html.w-light #managerPanel .table-container, html.w-light #managerPanel .chart-box, html.w-light #managerPanel .modal-content { border-color: rgba(30,40,90,.1); }
+html.w-light #managerPanel input, html.w-light #managerPanel select, html.w-light #managerPanel textarea { border-color: rgba(30,40,90,.14); }
+
+/* مكوّنات عامة */
+html.w-light .chart-box { background: #fff; border-color: rgba(30,40,90,.08); }
+html.w-light .chat-container { background: rgba(255,255,255,.85); border-color: rgba(30,40,90,.1); }
+html.w-light .chat-container .chat-message .bubble { background: #eef1fa; color: #1f2440; }
+html.w-light .chat-container .chat-message.sent .bubble { background: rgba(var(--acrgb,255,91,91),.12); border: 1px solid rgba(var(--acrgb,255,91,91),.25); }
+html.w-light .chat-container .chat-message .bubble .sender, html.w-light .chat-container .chat-message .bubble .time { color: #6b7492; }
+html.w-light .chat-input-area input, html.w-light .chat-select { background: #fff; color: #1f2440; border: 1px solid rgba(30,40,90,.16); }
+html.w-light .chat-select option { background: #fff; color: #1f2440; }
+html.w-light .chat-input-area input::placeholder { color: #8b93b3; }
+html.w-light .settings-row { background: rgba(30,40,90,.04); }
+html.w-light .user-form-card { background: rgba(255,255,255,.88); border-color: rgba(30,40,90,.1); }
+html.w-light .user-form-grid input, html.w-light .user-form-grid select { background: #fff; color: #1f2440; border-color: rgba(30,40,90,.16); }
+html.w-light .user-form-grid select option { background: #fff; color: #1f2440; }
+html.w-light .user-form-grid input::placeholder { color: #8b93b3; }
+html.w-light .user-form-grid input:focus, html.w-light .user-form-grid select:focus { background: #fff; border-color: var(--ac1, #ff5b5b); }
+html.w-light .user-form-card h3 { color: #141a30; }
+html.w-light .notification-banner { background: rgba(231,76,60,.07); }
+html.w-light .notification-banner .text { color: #2b3350; }
+html.w-light .log-entry { border-bottom-color: rgba(30,40,90,.08); }
+html.w-light .log-entry .log-time { color: #6b7492; }
+html.w-light .log-entry .log-action { color: #2b3350; }
+html.w-light .footer { border-top-color: rgba(30,40,90,.1); color: #5b6486; }
+html.w-light .footer .company-name { color: var(--ac2, #b31011); }
+html.w-light .footer .contact-phone { color: #141a30; }
+html.w-light .footer .contact-phone a { color: var(--ac2, #b31011); }
+html.w-light .invoice-box { background: #f6f8fd; color: #2b3350; border-color: var(--ac1, #ff5b5b); }
+html.w-light .qr-container { background: rgba(30,40,90,.04); }
+html.w-light #mFinanceBox .stat-card { background: #fff !important; border-color: rgba(30,40,90,.1) !important; box-shadow: 0 6px 18px rgba(60,70,130,.08) !important; }
+html.w-light #mFinanceBox .stat-card small { color: #5b6486 !important; }
+html.w-light #mFinanceBox .stat-card > div { color: #141a30; }
+html.w-light #mFinanceBox .stat-card > div[style*="#22c55e"] { color: #1f8f55 !important; }
+html.w-light #mFinanceBox .stat-card > div[style*="#ef4444"] { color: #d63031 !important; }
+html.w-light #mPartsBox input { background: #fff !important; color: #141a30 !important; }
+html.w-light .toast { background: rgba(255,255,255,.97); color: #1f2440; box-shadow: 0 12px 32px rgba(60,70,130,.22); }
+html.w-light .toast.ready { background: rgba(231,76,60,.12); }
+html.w-light .toast .toast-close { color: #6b7492; }
+html.w-light .toast .toast-msg strong { color: var(--ac2, #b31011); }
+html.w-light .chip { background: #fff; border-color: rgba(30,40,90,.14); color: #2b3350; }
+html.w-light .chip.on { color: #fff; border-color: transparent; }
+html.w-light .ct-money, html.w-light .om-sec, html.w-light .ct-summary .it { background: rgba(30,40,90,.04); border-color: rgba(30,40,90,.08); }
+html.w-light .ct-summary .it b { color: #141a30; }
+html.w-light .ct-summary .it span { color: #5b6486; }
+html.w-light .om-sec input, html.w-light .om-sec select, html.w-light .om-sec textarea { background: #fff; color: #1f2440; border-color: rgba(30,40,90,.14); }
+html.w-light .om-sec select option { background: #fff; color: #1f2440; }
+html.w-light .om-sec input:focus, html.w-light .om-sec select:focus, html.w-light .om-sec textarea:focus { background: #fff; }
+html.w-light .ct-step { color: #6b7492; }
+html.w-light .ct-step .dot { background: rgba(30,40,90,.08); color: #4d587a; }
+html.w-light .ct-step::before { background: rgba(30,40,90,.1); }
+html.w-light .ct-step.current { color: #141a30; }
+html.w-light .ct-step small { color: #6b7492; }
+html.w-light .ct-step.done { color: #1f8f55; }
+html.w-light .ct-prog .bar { background: rgba(30,40,90,.1); }
+html.w-light .ct-banner { color: #1f2440; }
+html.w-light .tech-tag.late { color: #c0392b; background: rgba(231,76,60,.1); border: 1px solid rgba(231,76,60,.3); }
+html.w-light .tech-tag.sent { color: #6b3a94; background: rgba(142,68,173,.1); border: 1px solid rgba(142,68,173,.28); }
+html.w-light .tech-tag.ok { color: #1c7a45; background: rgba(46,160,90,.1); border: 1px solid rgba(46,160,90,.28); }
+html.w-light .ct-step.done .dot, html.w-light .ct-step.done::before { color: #fff; }
+html.w-light .ct-step.current .dot { color: #fff; }
+html.w-light .w-welcome { color: #4d587a; }
+html.w-light .copy-id-btn { color: #6b7492; }
+html.w-light .qr-scan-hint, html.w-light .rating-display .rating-text { color: #5b6486; }
+html.w-light .service-chip { color: #2b3350; background: rgba(255,255,255,.85); border-color: rgba(30,40,90,.12); }
+html.w-light .stars span.inactive { color: #c9cfe2; }
+html.w-light .mini-steps i { background: rgba(30,40,90,.12); }
+html.w-light .color-picker-label, html.w-light .om-l { color: #5b6486; }
+html.w-light .w-hold-btn { color: #141a30; }
+html.w-light .w-hold-cancel { background: rgba(30,40,90,.07); color: #2b3350; }
+html.w-light .w-hold-hint { color: #5b6486; }
+html.w-light .w-pal input { color: #141a30; border-bottom-color: rgba(30,40,90,.1); }
+html.w-light .w-pal input::placeholder { color: #8b93b3; }
+html.w-light .w-pal-it { border-bottom-color: rgba(30,40,90,.07); }
+html.w-light .w-pal-it small, html.w-light .w-pal-empty, html.w-light .w-pal-foot { color: #5b6486; }
+html.w-light .w-pal-it.sel, html.w-light .w-pal-it:hover { background: rgba(var(--acrgb,255,91,91),.10); }
+html.w-light .w-sc h3 { color: var(--ac2, #b31011); }
+html.w-light .w-sc div { border-bottom-color: rgba(30,40,90,.08); }
+html.w-light #technicianRequestsContainer tr { background: #fff; border-color: rgba(30,40,90,.1); }
+html.w-light #technicianRequestsContainer td::before { color: #5b6486; }
+html.w-light #wDock { background: rgba(255,255,255,.94); border-color: rgba(30,40,90,.1); box-shadow: 0 10px 30px rgba(60,70,130,.16); }
+
+/* المخازن */
+html.w-light .wh-stat span, html.w-light .wh-top small, html.w-light .wh-qty span, html.w-light .wh-qty em, html.w-light .wh-pr, html.w-light .wh-row .tx small, html.w-light .wh-empty, html.w-light .wh-lbl, html.w-light .wh-info, html.w-light .wh-wcard small { color: #5b6486; }
+html.w-light .wh-card, html.w-light .wh-stat, html.w-light .wh-row, html.w-light .wh-tab, html.w-light .wh-chip { background: rgba(30,40,90,.045); border-color: rgba(30,40,90,.1); }
+html.w-light .wh-chip.on { background: rgba(var(--acrgb,255,91,91),.12); color: var(--ac2, #b31011); border-color: rgba(var(--acrgb,255,91,91),.3); }
+html.w-light .wh-tab.on { background: linear-gradient(135deg, var(--ac1,#ff5b5b), var(--ac2,#c0392b)); color: #fff; border-color: transparent; }
+html.w-light .wh-wcard { background: linear-gradient(135deg, rgba(59,130,246,.12), rgba(59,130,246,.04)); border-color: rgba(59,130,246,.22); }
+html.w-light .wh-chips i { background: rgba(30,40,90,.07); color: #2b3350; }
+html.w-light .wh-seg button { background: #fff; border-color: rgba(30,40,90,.14); color: #2b3350; }
+html.w-light .wh-seg button.on { color: #fff; border-color: transparent; }
+html.w-light .wh-bar input[type=text], html.w-light .wh-bar select, html.w-light .wh-row input[type=text] { background: #fff; color: #141a30; border-color: rgba(30,40,90,.18); }
+html.w-light .wh-card.zero { background: rgba(255,107,107,.06); border-color: rgba(255,107,107,.5); }
+html.w-light .wh-card.low { border-color: rgba(245,166,35,.6); }
+html.w-light .wh-stat.warn b { color: #c77c00; }
+html.w-light .wh-stat.good b { color: #1f8f55; }
+html.w-light .wh-badge.ok { color: #1f8f55; }
+html.w-light .wh-badge.low { color: #b26f00; }
+html.w-light .t-out .q, html.w-light .wh-stat.bad b { color: #d63031; }
+html.w-light .t-transfer .q { color: #2563eb; }
+html.w-light .t-adjust .q { color: #b26f00; }
+html.w-light .t-use .q { color: #7c3fc4; }
+
+/* نوافذ الكتالوج المنبثقة */
+html.w-light #wcGate p { color: #5b6486; }
+html.w-light #wcGate .s { background: rgba(30,40,90,.07); color: #1a1f35; }
+html.w-light #wcGate .x { color: #5b6486; }
+html.w-light #wcGate .g { border-color: rgba(30,40,90,.1); box-shadow: 0 24px 60px rgba(60,70,130,.22); }
+html.w-light #wcPub p { color: #5b6486; }
+html.w-light #wcPub h2 { color: var(--ac2, #d63031); }
+html.w-light #wcPub .pn { border-color: rgba(30,40,90,.1); box-shadow: 0 24px 60px rgba(60,70,130,.22); }
+html.w-light #wcPub .gr { background: rgba(30,40,90,.2); }
+
+/* شريط الموبايل */
+html.w-light #mBar .m-ttl small { color: #5b6486; }
+html.w-light #mBar .m-logo { background: rgba(30,40,90,.06); }
+html.w-light #mNav button.on { color: var(--ac1, #ff5b5b); }
+html.w-light #mSheet { background: rgba(20,26,50,.42); }
+html.w-light #mSheet .m-grab { background: rgba(30,40,90,.2); }
+html.w-light #mSheet .m-me small, html.w-light #mSheet .m-sec { color: #5b6486; }
+html.w-light body.m-app .modal-content::before { background: rgba(30,40,90,.18); }
+
+/* الطباعة */
+@media print {
+  body, body.login-mode, body:not(.login-mode) { background: #fff !important; color: #111 !important; }
+  #wSplash, #botFab, #botBox, #mBar, #mNav, #mSheet, .w-theme-fab, #apkBtn { display: none !important; }
+}
+</style>
+
 </head>
 <body class="login-mode">
 <div id="wSplash" aria-hidden="true"><div class="wsp-ring"></div><div class="wsp-logo" id="wspLogo"></div><div class="wsp-name">Wasla</div><div class="wsp-tag">connect with your life</div><div class="wsp-bar"><i></i></div></div>
@@ -2052,8 +2313,9 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
             </div>
         </div>
         <div class="user-info">
-            <span id="userDisplay" style="color:#8892b0;"></span>
+            <span id="userDisplay"></span>
             <button class="w-hbtn" id="wSearchBtn" type="button" title="بحث سريع (Ctrl+K)" data-i18n="header.search">🔎 بحث</button>
+            <button class="w-hbtn" id="wThemeBtn" type="button" title="تبديل الوضع الفاتح/الداكن" aria-label="تبديل الوضع الفاتح/الداكن">🌙</button>
             <button class="w-hbtn" id="wLangBtn" type="button" title="Switch language / تبديل اللغة">🌐 EN</button>
             <button class="btn btn-outline btn-sm" onclick="openPasswordModal(false)" id="pwBtn" style="display:none;" data-i18n="header.password">🔑 كلمة المرور</button>
             <button class="btn btn-danger btn-sm" onclick="logout()" id="logoutBtn" style="display:none;" data-i18n="header.logout">🚪 خروج</button>
@@ -2084,6 +2346,7 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
     <!-- شاشة تسجيل الدخول -->
     <div id="loginScreen">
         <canvas id="lgNet" aria-hidden="true"></canvas>
+        <button type="button" class="w-theme-fab" id="lgThemeBtn" title="تبديل الوضع الفاتح/الداكن" aria-label="تبديل الوضع الفاتح/الداكن">🌙</button>
         <div class="lg-shell">
             <section class="lg-hero">
                 <div class="lg-logo" id="lgLogo"></div>
@@ -2117,7 +2380,7 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
             <section class="lg-panel">
         <div class="login-section">
             <div class="login-box" id="loginBox">
-                <h2>Login Here</h2>
+                <h2 data-i18n="login.title">تسجيل الدخول</h2>
                 <p class="login-sub" data-i18n="login.sub">
                     أدخل اسم المستخدم <strong>أو</strong> رقم الموبايل
                 </p>
@@ -2436,6 +2699,15 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
                         <input type="text" id="mLoyaltyClient" placeholder="اسم العميل">
                         <input type="number" id="mLoyaltyAmount" min="0" placeholder="الرصيد الجديد">
                         <button class="btn btn-outline" onclick="adjustClientLoyalty()">💾 تحديث رصيد العميل</button>
+                    </div>
+                </div>
+
+                <div style="margin:15px 0;background:rgba(255, 60, 60,0.05);padding:15px;border-radius:12px;border:1px solid rgba(255, 60, 60,0.1);">
+                    <h3 style="color:#ff5b5b;">🌗 وضع العرض</h3>
+                    <p style="font-size:12px;color:#8892b0;margin:6px 0;">اختر بين الوضع الداكن والوضع الفاتح. الاختيار محفوظ على جهازك.</p>
+                    <div class="w-theme-row" id="wThemeRow">
+                        <button type="button" class="w-thm" data-t="dark" onclick="setTheme('dark')">🌙 داكن</button>
+                        <button type="button" class="w-thm" data-t="light" onclick="setTheme('light')">☀️ فاتح</button>
                     </div>
                 </div>
 
@@ -4032,17 +4304,14 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
         if (id === 'requestModal') {
             const govSelect = document.getElementById('reqGovClientName');
             const clientInput = document.getElementById('reqClientName');
-            if (currentUser && currentUser.role === 'govviewer') {
-                const govUsers = getData().users.filter(u => u.role === 'client' && u.clientType === 'gov');
-                govSelect.innerHTML = '<option value="">اختر الحساب الحكومي</option>' + govUsers.map(u => `<option value="${esc(u.username)}">${esc(u.username)}${u.isDept ? ' — إدارة' : ''}</option>`).join('');
-                govSelect.style.display = ''; clientInput.style.display = 'none'; clientInput.value = '';
-            } else { govSelect.style.display = 'none'; clientInput.style.display = ''; clientInput.readOnly = !!(currentUser && currentUser.role === 'client'); }
+            if (govSelect) govSelect.style.display = 'none';
+            clientInput.style.display = '';
+            clientInput.readOnly = !!(currentUser && currentUser.role === 'client');
             if (currentUser && currentUser.role === 'client') {
-                const nm = document.getElementById('reqClientName');
-                nm.value = currentUser.username; nm.readOnly = true;
+                clientInput.value = currentUser.username; clientInput.readOnly = true;
             }
             const unitWrap = document.getElementById('reqUnitNameWrap');
-            if (unitWrap) { const chosen = currentUser && currentUser.role === 'govviewer' ? getData().users.find(u => u.username === document.getElementById('reqGovClientName').value) : currentUser; unitWrap.style.display = chosen && chosen.isDept ? '' : 'none'; }
+            if (unitWrap) unitWrap.style.display = currentUser && currentUser.isDept ? '' : 'none';
             const unitInput = document.getElementById('reqUnitName');
             if (unitInput) unitInput.value = '';
             uploadedImages = [];
@@ -4143,9 +4412,19 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
         }
     }
 
+    function chartThemeColors() {
+        const root = document.documentElement;
+        const light = root.classList.contains('w-light') || root.getAttribute('data-theme') === 'light';
+        const rgb = (getComputedStyle(root).getPropertyValue('--acrgb') || '255,91,91').trim() || '255,91,91';
+        return light
+            ? { legend: '#2b3350', ticks: '#5b6486', border: '#ffffff', grid: 'rgba(30,40,90,.08)', barBg: 'rgba(' + rgb + ',0.55)', barBorder: 'rgb(' + rgb + ')' }
+            : { legend: '#ccd6f6', ticks: '#8892b0', border: '#1a1f35', grid: 'rgba(255,255,255,.06)', barBg: 'rgba(' + rgb + ',0.6)', barBorder: 'rgb(' + rgb + ')' };
+    }
+
     function updateManagerCharts() {
         const data = getData();
         const requests = data.requests;
+        const cc = chartThemeColors();
         
         const pending = requests.filter(r => r.status === 'pending').length;
         const cashier = requests.filter(r => r.status === 'cashier_received').length;
@@ -4164,13 +4443,13 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
                     datasets: [{
                         data: [pending, cashier, manager, ready],
                         backgroundColor: ['#f39c12', '#3498db', '#2ecc71', '#e74c3c'],
-                        borderColor: ['#1a1f35', '#1a1f35', '#1a1f35', '#1a1f35'],
+                        borderColor: [cc.border, cc.border, cc.border, cc.border],
                         borderWidth: 2
                     }]
                 },
                 options: {
                     responsive: true,
-                    plugins: { legend: { labels: { color: '#ccd6f6', font: { size: 11 } } } }
+                    plugins: { legend: { labels: { color: cc.legend, font: { size: 11 } } } }
                 }
             });
         }
@@ -4191,21 +4470,42 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
                     datasets: [{
                         label: 'نسبة الصيانة %',
                         data: progressData.slice(-10),
-                        backgroundColor: 'rgba(255, 60, 60, 0.6)',
-                        borderColor: '#ff5b5b',
+                        backgroundColor: cc.barBg,
+                        borderColor: cc.barBorder,
                         borderWidth: 1
                     }]
                 },
                 options: {
                     responsive: true,
                     scales: {
-                        y: { min: 0, max: 100, ticks: { color: '#8892b0' } },
-                        x: { ticks: { color: '#8892b0', maxRotation: 45, font: { size: 10 } } }
+                        y: { min: 0, max: 100, ticks: { color: cc.ticks }, grid: { color: cc.grid } },
+                        x: { ticks: { color: cc.ticks, maxRotation: 45, font: { size: 10 } }, grid: { color: cc.grid } }
                     },
-                    plugins: { legend: { labels: { color: '#ccd6f6' } } }
+                    plugins: { legend: { labels: { color: cc.legend } } }
                 }
             });
         }
+        window.refreshChartTheme = function () {
+            const c = chartThemeColors();
+            try {
+                if (managerStatusChart) {
+                    const ds = managerStatusChart.data.datasets[0];
+                    ds.borderColor = [c.border, c.border, c.border, c.border];
+                    managerStatusChart.options.plugins.legend.labels.color = c.legend;
+                    managerStatusChart.update();
+                }
+                if (managerProgressChart) {
+                    managerProgressChart.data.datasets[0].backgroundColor = c.barBg;
+                    managerProgressChart.data.datasets[0].borderColor = c.barBorder;
+                    managerProgressChart.options.scales.y.ticks.color = c.ticks;
+                    managerProgressChart.options.scales.x.ticks.color = c.ticks;
+                    managerProgressChart.options.scales.y.grid.color = c.grid;
+                    managerProgressChart.options.scales.x.grid.color = c.grid;
+                    managerProgressChart.options.plugins.legend.labels.color = c.legend;
+                    managerProgressChart.update();
+                }
+            } catch (e) {}
+        };
     }
 
     function loadGovernmentViewerRequests() {
@@ -4658,7 +4958,7 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
     // ====== دوال العميل ======
     function submitRequest() {
         if (currentUser && currentUser.role === 'govviewer') { showToast('👁️ هذا الحساب للمشاهدة فقط ولا يمكنه إضافة أجهزة', 'warning'); return; }
-        const clientName = (currentUser && currentUser.role === 'client') ? currentUser.username : (currentUser && currentUser.role === 'govviewer' ? document.getElementById('reqGovClientName').value : document.getElementById('reqClientName').value.trim());
+        const clientName = (currentUser && currentUser.role === 'client') ? currentUser.username : document.getElementById('reqClientName').value.trim();
         const priority = document.getElementById('reqPriority').value;
         const deviceType = document.getElementById('reqDeviceType').value;
         const category = document.getElementById('reqCategory').value;
@@ -4672,10 +4972,8 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
         /* السيريال بيسجله الكاشير وقت الاستلام */
         const serialNumber = isSvc ? 'SVC-' + Date.now().toString(36).toUpperCase().slice(-5) : WPENDING_SN;
         const deviceDetails = [isSvc && addr ? '📍 العنوان: ' + addr : '', desc].filter(Boolean).join('\n');
-        const selectedGov = currentUser && currentUser.role === 'govviewer' ? getData().users.find(u => u.username === clientName && u.role === 'client' && u.clientType === 'gov') : null;
-        const unitName = currentUser && currentUser.role === 'govviewer' && selectedGov && selectedGov.isDept ? document.getElementById('reqUnitName').value.trim().slice(0, 80) : (currentUser && currentUser.isDept ? document.getElementById('reqUnitName').value.trim().slice(0, 80) : '');
-        if (((currentUser && currentUser.isDept) || (currentUser && currentUser.role === 'govviewer' && selectedGov && selectedGov.isDept)) && !unitName) { showToast('⚠️ اكتب اسم الوحدة / القسم التابع للجهاز', 'warning'); return; }
-        if (currentUser && currentUser.role === 'govviewer' && !selectedGov) { showToast('⚠️ اختر حسابًا حكوميًا صحيحًا', 'warning'); return; }
+        const unitName = currentUser && currentUser.isDept ? document.getElementById('reqUnitName').value.trim().slice(0, 80) : '';
+        if (currentUser && currentUser.isDept && !unitName) { showToast('⚠️ اكتب اسم الوحدة / القسم التابع للجهاز', 'warning'); return; }
 
         const data = getData();
         const clientUser = data.users.find(u => u.username === clientName);
@@ -4712,9 +5010,9 @@ body{background:radial-gradient(ellipse at 8% 8%,rgba(32,129,185,.17),transparen
         resetRequestForm();
         document.getElementById('reqImagesPreview').innerHTML = '';
         uploadedImages = [];
-        if (currentUser.role === 'govviewer') loadGovernmentViewerRequests(); else loadClientRequests();
+        loadClientRequests();
         updateAllStats();
-        if (currentUser.role !== 'govviewer') addLog(`أضاف ${clientName} طلب جديد (${request.id})`);
+        addLog(`أضاف ${clientName} طلب جديد (${request.id})`);
 
         if (data.settings?.emailNotifications?.onCreate && data.settings?.notificationEmail) {
             console.log(`📧 إرسال إيميل: طلب جديد من ${clientName}`);
@@ -5185,7 +5483,7 @@ ${i+1}. المعرف: ${r.id}
                 <td>${index + 1}</td>
                 <td><strong>${esc(creatorOf(r))}</strong><div style="font-size:10px;color:#8892b0;cursor:pointer;" title="رقم الوصل — اضغط للنسخ" onclick="copyRequestId('${esc(r.id)}')">${esc(r.id)}</div></td>
                 <td>${esc(requestAccountDisplayName(r))}</td>
-                ${role === 'govviewer' ? `<td>${esc(r.category || '-')}</td><td>${esc(r.unitName || '-')}</td><td style="font-size:12px;white-space:nowrap;">${esc(r.createdAt || '-')}</td>` : ''}
+                ${role === 'govviewer' ? `<td>${esc((window.WCAT && WCAT[r.category] && WCAT[r.category].title) || r.category || '-')}</td><td>${esc(r.unitName || '-')}</td><td style="font-size:12px;white-space:nowrap;">${esc(r.createdAt || '-')}</td>` : ''}
                 <td style="font-size:12px;">${esc(r.clientPhone || '-')}</td>
                 <td style="font-size:12px;">${r.clientEmail || '-'}</td>
                 <td>${r.serialNumber}</td>
@@ -6894,9 +7192,9 @@ window.holdConfirm = function (message, opts) {
             c.dataset.w = '1';
             var h = c.querySelector('h3');
             var sig = (h ? h.textContent : '') + '|' + c.querySelectorAll('.ct-step.done').length + '|' + (c.querySelector('.ct-prog b') || {}).textContent;
-            if (seenSteps[sig]) return;
-            seenSteps[sig] = 1; budget--;
             var steps = c.querySelectorAll('.ct-step');
+            if (!steps.length || seenSteps[sig]) return;
+            seenSteps[sig] = 1; budget--;
             var dots = c.querySelectorAll('.ct-step .dot');
             gsap.set(steps, { '--lp': 0 });
             var tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
@@ -6995,7 +7293,7 @@ window.holdConfirm = function (message, opts) {
         document.body.appendChild(nav);
         var pill = nav.querySelector('.w-pill');
         var mq = window.matchMedia('(max-width: 700px)');
-        function managerShown() { var t = document.getElementById('managerTabs'); return mq.matches && visible(t); }
+        function managerShown() { var t = document.getElementById('managerTabs'); return mq.matches && visible(t) && !document.body.classList.contains('m-on'); }
         function activeId() { var b = document.querySelector('.manager-tabs .tab-btn.active'); return b ? b.getAttribute('data-tab') : ''; }
         function place(animate) {
             var id = activeId(), cur = null;
@@ -7022,6 +7320,7 @@ window.holdConfirm = function (message, opts) {
             if (el) new MutationObserver(refresh).observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
         });
         window.addEventListener('resize', refresh);
+        new MutationObserver(refresh).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         refresh();
     })();
 })();
@@ -7116,7 +7415,9 @@ window.holdConfirm = function (message, opts) {
             'register.emailPh': '📧 البريد الإلكتروني (اختياري)', 'register.submit': '➕ إضافة عميل جديد',
             'register.switchText': 'عندك حساب بالفعل؟', 'register.switchLink': 'تسجيل الدخول',
             'menu.tools': 'الأدوات', 'menu.account': 'الحساب', 'menu.search': 'بحث سريع',
-            'menu.changePassword': 'تغيير كلمة المرور', 'menu.logout': 'تسجيل الخروج'
+            'menu.changePassword': 'تغيير كلمة المرور', 'menu.logout': 'تسجيل الخروج',
+            'login.title': 'تسجيل الدخول', 'theme.menu': 'الوضع الفاتح / الداكن',
+            'theme.toDark': 'التبديل إلى الوضع الداكن', 'theme.toLight': 'التبديل إلى الوضع الفاتح'
         },
         en: {
             'header.search': '🔎 Search', 'header.password': '🔑 Password', 'header.logout': '🚪 Logout',
@@ -7151,7 +7452,9 @@ window.holdConfirm = function (message, opts) {
             'register.emailPh': '📧 Email (optional)', 'register.submit': '➕ Add New Client',
             'register.switchText': 'Already have an account?', 'register.switchLink': 'Login',
             'menu.tools': 'Tools', 'menu.account': 'Account', 'menu.search': 'Quick Search',
-            'menu.changePassword': 'Change Password', 'menu.logout': 'Logout'
+            'menu.changePassword': 'Change Password', 'menu.logout': 'Logout',
+            'login.title': 'Login', 'theme.menu': 'Light / Dark Mode',
+            'theme.toDark': 'Switch to dark mode', 'theme.toLight': 'Switch to light mode'
         }
     };
     function W_T(key) {
@@ -7166,6 +7469,7 @@ window.holdConfirm = function (message, opts) {
         document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = W_T(el.getAttribute('data-i18n')); });
         document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', W_T(el.getAttribute('data-i18n-ph'))); });
         if (langBtn) { langBtn.textContent = lang === 'en' ? '🌐 AR' : '🌐 EN'; langBtn.title = lang === 'en' ? 'التبديل إلى العربية' : 'Switch to English'; }
+        if (typeof window.syncThemeLabels === 'function') window.syncThemeLabels();
         try { lsSet('wasla_lang', lang); } catch (e) {}
     }
     if (langBtn) langBtn.addEventListener('click', function () {
@@ -7371,13 +7675,19 @@ window.holdConfirm = function (message, opts) {
     if (names.length) { rot.textContent = names[0]; gsap.delayedCall(2.6, rotate); }
 
     /* دخول الشاشة بتتابع (بيتعاد بعد تسجيل الخروج) */
+    function visibleLoginBox() {
+        var bs = ls.querySelectorAll('.login-box');
+        for (var i = 0; i < bs.length; i++) { if (getComputedStyle(bs[i]).display !== 'none') return bs[i]; }
+        return null;
+    }
     function intro() {
         var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl.from('#lgLogo', { y: -24, opacity: 0, scale: .85, duration: .7, clearProps: 'all' })
           .from('#lgTitle .w > span', { yPercent: 115, duration: .85, stagger: .09, clearProps: 'transform' }, '-=.4')
           .from('.lg-rot, .lg-lead', { y: 18, opacity: 0, duration: .6, stagger: .12, clearProps: 'all' }, '-=.5')
-          .from('.lg-marquee, .lg-hero .track-btn-wrap', { y: 24, opacity: 0, duration: .6, stagger: .12, clearProps: 'all' }, '-=.4')
-          .from('.login-box:not([style*="none"]) > *', { y: 18, opacity: 0, duration: .5, stagger: .06, clearProps: 'all' }, '-=1');
+          .from('.lg-marquee, .lg-hero .track-btn-wrap', { y: 24, opacity: 0, duration: .6, stagger: .12, clearProps: 'all' }, '-=.4');
+        var vbox = visibleLoginBox();
+        if (vbox && vbox.children.length) tl.from(vbox.children, { y: 18, opacity: 0, duration: .5, stagger: .06, clearProps: 'all' }, '-=1');
     }
     var was = shown();
     if (was) intro();
@@ -7412,8 +7722,10 @@ window.holdConfirm = function (message, opts) {
     var _t = window.toggleAuthBox;
     if (typeof _t === 'function') window.toggleAuthBox = function () {
         _t();
-        gsap.fromTo('.login-box:not([style*="none"])', { y: 22, opacity: 0, scale: .97 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'power3.out', clearProps: 'transform,opacity' });
-        gsap.from('.login-box:not([style*="none"]) > *', { y: 14, opacity: 0, duration: .4, stagger: .05, delay: .1, clearProps: 'all' });
+        var vbox = visibleLoginBox();
+        if (!vbox) return;
+        gsap.fromTo(vbox, { y: 22, opacity: 0, scale: .97 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'power3.out', clearProps: 'transform,opacity' });
+        if (vbox.children.length) gsap.from(vbox.children, { y: 14, opacity: 0, duration: .4, stagger: .05, delay: .1, clearProps: 'all' });
     };
 
     /* خلفية شبكة (نقاط وخطوط بتتفاعل مع الماوس) - مناسبة لشغل الشبكات والكاميرات */
@@ -7562,6 +7874,49 @@ window.holdConfirm = function (message, opts) {
         e.preventDefault(); lock = true; setTimeout(function () { lock = false; }, 900);
         fn();
     }, true);
+})();
+</script>
+
+<script>
+/* ===== Wasla v9: نظام الوضع الفاتح/الداكن ===== */
+(function () {
+    var root = document.documentElement;
+    var KEY = 'wasla_theme';
+    function cur() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+    function syncThemeLabels() {
+        var t = cur(), light = t === 'light';
+        var tr = (typeof window.W_T === 'function') ? window.W_T : function (k) { return k; };
+        var title = light ? tr('theme.toDark') : tr('theme.toLight');
+        var icon = light ? '🌙' : '☀️';
+        ['wThemeBtn', 'lgThemeBtn'].forEach(function (id) {
+            var b = document.getElementById(id); if (!b) return;
+            b.textContent = icon; b.title = title; b.setAttribute('aria-label', title);
+        });
+        var row = document.getElementById('wThemeRow');
+        if (row) row.querySelectorAll('.w-thm').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', light ? '#eef1f8' : '#0b0e1a');
+    }
+    function setTheme(t) {
+        t = t === 'light' ? 'light' : 'dark';
+        root.setAttribute('data-theme', t);
+        root.classList.toggle('w-light', t === 'light');
+        if (document.body) document.body.classList.toggle('w-light', t === 'light');
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+        root.classList.add('w-theme-anim');
+        clearTimeout(window.__wThemeAnimT);
+        window.__wThemeAnimT = setTimeout(function () { root.classList.remove('w-theme-anim'); }, 380);
+        syncThemeLabels();
+        if (typeof window.refreshChartTheme === 'function') { try { window.refreshChartTheme(); } catch (e) {} }
+    }
+    function toggleTheme() { setTheme(cur() === 'light' ? 'dark' : 'light'); }
+    window.setTheme = setTheme;
+    window.toggleTheme = toggleTheme;
+    window.syncThemeLabels = syncThemeLabels;
+    var b1 = document.getElementById('wThemeBtn'); if (b1) b1.addEventListener('click', toggleTheme);
+    var b2 = document.getElementById('lgThemeBtn'); if (b2) b2.addEventListener('click', toggleTheme);
+    setTheme(cur());
+    window.addEventListener('storage', function (e) { if (e.key === KEY) setTheme(e.newValue === 'light' ? 'light' : 'dark'); });
 })();
 </script>
 
@@ -7966,8 +8321,7 @@ function whDrawList() {
 }
 function whLogRow(e) {
   var t = WH_TYPES[e.type] || ['•', e.type], det;
-  if (e.type === 'transfer') det = whName(e.wh) + ' ← ' + whName(e.to).replace(/^/, '') ; else det = whName(e.wh);
-  if (e.type === 'transfer') det = 'من ' + whName(e.wh) + ' إلى ' + whName(e.to);
+  if (e.type === 'transfer') det = 'من ' + whName(e.wh) + ' إلى ' + whName(e.to); else det = whName(e.wh);
   if (e.type === 'adjust') det += ' · من ' + whFmt(e.before) + ' إلى ' + whFmt(e.after);
   var sign = e.type === 'in' ? '+' : (e.type === 'out' || e.type === 'use') ? '−' : e.type === 'adjust' ? '±' : '⇄';
   return '<div class="wh-row t-' + e.type + '"><div class="ic">' + t[0] + '</div><div class="tx"><b>' + wcEsc(e.partName || '') + '</b><small>' + t[1] + ' · ' + wcEsc(det) + (e.ref ? ' · طلب ' + wcEsc(e.ref) : '') + '<br>' + wcEsc(e.by || '') + ' · ' + wcEsc(e.date || '') + (e.note ? ' · ' + wcEsc(e.note) : '') + '</small></div><div class="q">' + sign + whFmt(e.qty) + '</div></div>';
@@ -8351,9 +8705,11 @@ function whDoMove() {
       h += '<div class="m-sec">الأقسام</div><div class="m-grid">' + extra.map(function (e) { return '<button class="m-tile" data-tab="' + e[0] + '"><span class="e">' + e[1] + '</span>' + e[2] + '</button>'; }).join('') + '</div>';
     }
     var curLang = document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ar';
+    var isLight = document.documentElement.classList.contains('w-light') || document.documentElement.getAttribute('data-theme') === 'light';
     if (curRole === 'cashier') h += '<div class="m-sec">' + W_T('menu.tools') + '</div><button class="m-row" data-a="wh"><span>🏬</span>' + W_T('cashier.warehouse') + '</button>';
     h += '<div class="m-sec">' + W_T('menu.account') + '</div>' +
       '<button class="m-row" data-a="search"><span>🔎</span>' + W_T('menu.search') + '</button>' +
+      '<button class="m-row" data-a="theme"><span>' + (isLight ? '🌙' : '☀️') + '</span>' + W_T('theme.menu') + '</button>' +
       '<button class="m-row" data-a="lang"><span>🌐</span>' + (curLang === 'en' ? 'العربية' : 'English') + '</button>' +
       '<button class="m-row" data-a="pw"><span>🔑</span>' + W_T('menu.changePassword') + '</button>' +
       '<button class="m-row danger" data-a="out"><span>🚪</span>' + W_T('menu.logout') + '</button>';
@@ -8369,7 +8725,8 @@ function whDoMove() {
     buzz();
     if (t.dataset.tab) { closeSheet(); call('switchManagerTab', t.dataset.tab); top(); setTimeout(sync, 60); return; }
     var a = t.dataset.a; closeSheet();
-    if (a === 'lang') { var b = $('wLangBtn'); if (b) b.click(); }
+    if (a === 'theme') { if (typeof window.toggleTheme === 'function') window.toggleTheme(); }
+    else if (a === 'lang') { var b = $('wLangBtn'); if (b) b.click(); }
     else if (a === 'search') { var s = $('wSearchBtn'); if (s) s.click(); }
     else if (a === 'wh') call('whOpenModal');
     else if (a === 'pw') call('openPasswordModal', false);
@@ -8406,35 +8763,37 @@ function whDoMove() {
     if (!standalone && /Android/i.test(navigator.userAgent)) btn.style.display = 'block';
 })();
 </script>
-<button id="botFab" aria-label="مساعد وصلة" style="position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));inset-inline-end:14px;z-index:9997;width:54px;height:54px;border:0;border-radius:50%;background:#e74c3c;color:#fff;font-size:26px;box-shadow:0 4px 16px rgba(0,0,0,.45);cursor:pointer;">🤖</button>
-<div id="botBox" style="display:none;position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));inset-inline-end:14px;z-index:9997;width:min(340px,calc(100vw - 28px));height:min(460px,70vh);background:#10162a;color:#ccd6f6;border:1px solid #2a3355;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.55);flex-direction:column;overflow:hidden;direction:rtl;">
-<div style="padding:10px 14px;background:#1a2140;display:flex;justify-content:space-between;align-items:center;font-weight:700;"><span>🤖 مساعد وصلة</span><button id="botX" style="background:none;border:0;color:#ccd6f6;font-size:18px;cursor:pointer">✕</button></div>
-<div id="botMsgs" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:14px;"></div>
-<div id="botChips" style="padding:4px 10px;display:flex;gap:6px;flex-wrap:wrap;"></div>
-<div style="display:flex;gap:6px;padding:8px;border-top:1px solid #2a3355;"><input id="botIn" placeholder="اكتب سؤالك..." style="flex:1;padding:9px 12px;border-radius:18px;border:1px solid #2a3355;background:#0b0e1a;color:#ccd6f6;font-size:14px;"><button id="botSend" style="border:0;border-radius:18px;background:#22c55e;color:#fff;padding:0 14px;font-weight:700;cursor:pointer">إرسال</button></div>
+<button id="botFab" type="button" aria-label="مساعد وصلة">🤖</button>
+<div id="botBox" style="display:none;">
+<div class="bot-head"><span>🤖 مساعد وصلة</span><button id="botX" type="button" aria-label="إغلاق">✕</button></div>
+<div id="botMsgs"></div>
+<div id="botChips"></div>
+<div class="bot-input-row"><input id="botIn" placeholder="اكتب سؤالك..."><button id="botSend" type="button">إرسال</button></div>
 </div>
 <script>
 /* ===== مساعد وصلة (بوت بردود جاهزة) ===== */
 (function () {
     /* ✏️ عدّل الردود دي بمعلومات المحل الحقيقية */
     var BOT = {
-        phone: '01001234567',
         hours: 'مواعيدنا من السبت للخميس، من 10 صباحاً لـ 9 مساءً. الجمعة إجازة.',
-        address: 'عنوان المحل: (اكتب العنوان هنا).',
         warranty: 'كل صيانة عليها ضمان حسب نوع الشغل، والمدة بتتكتب في الفاتورة.',
         prices: 'الأسعار بتختلف حسب العطل والقطع المطلوبة. الفحص بيحدد السعر، وبنبعتلك عرض سعر وتوافق عليه قبل ما نبدأ.',
         services: 'بنصلّح: كمبيوتر ولابتوب، تكييفات، ثلاجات، شاشات، سخانات، كاميرات مراقبة، شبكات، وغيرهم.'
     };
+    function botPhone() {
+        try { var d = getData(); if (d && d.settings && d.settings.companyPhone) return d.settings.companyPhone; } catch (e) {}
+        return '01001234567';
+    }
+    function botAddress() { return 'العنوان: كلّمنا على ' + botPhone() + ' لمعرفة عنوان الفرع بالتفصيل، أو تابع صفحتنا على فيسبوك.'; }
     var $ = function (i) { return document.getElementById(i); };
     var fab = $('botFab'), box = $('botBox'), msgs = $('botMsgs'), inp = $('botIn'), chips = $('botChips'), waiting = false, started = false;
     function add(txt, me) {
-        var d = document.createElement('div'); d.textContent = txt;
-        d.style.cssText = 'max-width:85%;padding:8px 12px;border-radius:14px;white-space:pre-line;line-height:1.6;' + (me ? 'align-self:flex-start;background:#22c55e;color:#fff;' : 'align-self:flex-end;background:#1f2a50;');
+        var d = document.createElement('div'); d.className = 'bot-msg' + (me ? ' me' : ''); d.textContent = txt;
         msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
     }
     function setChips(list) {
         chips.innerHTML = '';
-        list.forEach(function (t) { var b = document.createElement('button'); b.textContent = t; b.style.cssText = 'border:1px solid #2a3355;background:#1a2140;color:#ccd6f6;border-radius:14px;padding:5px 10px;font-size:12px;cursor:pointer'; b.onclick = function () { ask(t); }; chips.appendChild(b); });
+        list.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.className = 'bot-chip'; b.textContent = t; b.onclick = function () { ask(t); }; chips.appendChild(b); });
     }
     var MENU = ['حالة جهازي', 'الأسعار', 'المواعيد', 'العنوان', 'الضمان', 'رقم التواصل'];
     function norm(t) {
@@ -8454,7 +8813,7 @@ function whDoMove() {
             }
             var r = data.request, st = (typeof STATUS_AR !== 'undefined' && STATUS_AR[r.status]) || r.status;
             add('📦 ' + (r.deviceType || 'جهازك') + '\nالحالة: ' + st + '\nنسبة الصيانة: ' + (r.progress || 0) + '%' + (r.eta ? '\nالموعد المتوقع: ' + r.eta : '') + (r.status === 'ready_for_pickup' ? '\n\n✅ جهازك جاهز، تقدر تيجي تستلمه.' : ''));
-        } catch (e) { msgs.lastChild && msgs.lastChild.remove(); add('⚠️ تعذر الاتصال بالسيرفر. حاول تاني أو كلمنا على ' + BOT.phone); }
+        } catch (e) { msgs.lastChild && msgs.lastChild.remove(); add('⚠️ تعذر الاتصال بالسيرفر. حاول تاني أو كلمنا على ' + botPhone()); }
     }
     function ask(text) {
         text = String(text || '').trim(); if (!text) return;
@@ -8467,13 +8826,13 @@ function whDoMove() {
         if (has(t, ['حاله', 'جهازي', 'طلبي', 'وصل جهاز', 'خلص', 'جاهز', 'فين جهاز', 'اتصلح'])) { waiting = true; add('اكتب رقم الوصل بتاع جهازك، أو رقم موبايلك المسجل عندنا، وهقولك حالته.'); return; }
         if (has(t, ['سعر', 'اسعار', 'بكام', 'تكلف', 'كام الفحص', 'فلوس'])) return add(BOT.prices);
         if (has(t, ['ميعاد', 'مواعيد', 'ساعات', 'تفتح', 'بتفتح', 'تقفل', 'فاتح', 'اجازه'])) return add(BOT.hours);
-        if (has(t, ['عنوان', 'مكان', 'لوكيشن', 'فين المحل', 'فين فرعكم', 'فرع'])) return add(BOT.address);
+        if (has(t, ['عنوان', 'مكان', 'لوكيشن', 'فين المحل', 'فين فرعكم', 'فرع'])) return add(botAddress());
         if (has(t, ['ضمان'])) return add(BOT.warranty);
         if (has(t, ['خدم', 'بتصلحوا', 'بتصلح', 'صيانه'])) return add(BOT.services);
-        if (has(t, ['رقم', 'تليفون', 'واتس', 'اتصل', 'كلم', 'موظف', 'مدير'])) return add('تقدر تكلمنا على: ' + BOT.phone);
+        if (has(t, ['رقم', 'تليفون', 'واتس', 'اتصل', 'كلم', 'موظف', 'مدير'])) return add('تقدر تكلمنا على: ' + botPhone());
         if (has(t, ['شكرا', 'تسلم', 'متشكر'])) return add('العفو! 🙏 لو محتاج حاجة تانية أنا موجود.');
         if (has(t, ['سلام', 'اهلا', 'مرحبا', 'هاي', 'ازيك', 'صباح', 'مساء'])) return add('أهلاً بيك في وصلة 👋 أقدر أساعدك في إيه؟');
-        add('مش متأكد فهمتك 🤔 اختار من الأسئلة اللي تحت، أو كلمنا على ' + BOT.phone);
+        add('مش متأكد فهمتك 🤔 اختار من الأسئلة اللي تحت، أو كلمنا على ' + botPhone());
     }
     function open() { box.style.display = 'flex'; fab.style.display = 'none'; if (!started) { started = true; add('أهلاً بيك في وصلة 👋\nأقدر أجاوب على حالة جهازك، الأسعار، المواعيد، والعنوان.'); setChips(MENU); } setTimeout(function () { inp.focus(); }, 100); }
     fab.onclick = open;

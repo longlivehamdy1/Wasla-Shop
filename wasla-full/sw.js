@@ -1,5 +1,5 @@
 // Wasla service worker: يخلّي الموقع قابل للتثبيت كتطبيق. مفيش كاش للـ API أو للبيانات.
-const SHELL = 'wasla-shell-v1';
+const SHELL = 'wasla-shell-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
