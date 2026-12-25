@@ -62,7 +62,7 @@ const normPhone = p => {
     return d;
 };
 const nextVer = () => Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
-const SAFE_ID = /^[A-Za-z0-9_-]{3,40}$/;
+const SAFE_ID = /^[A-Za-z0-9_-]{2,40}$/;
 const SAFE_USERNAME = /^[\p{L}\p{N}_. -]{2,40}$/u;
 function cleanDeep(v, key) {
     if (typeof v === 'string') {
@@ -75,13 +75,14 @@ function cleanDeep(v, key) {
 }
 
 // ---------------------------------------------------------------- البيانات الافتراضية والترحيل
+const DEFAULT_SETTINGS = () => ({ companyPhone: '01001234567', emailNotifications: { onCreate: false, onProgress: false, onComplete: false }, notificationEmail: '', warrantyDays: 30, lateDays: 7, pickupDays: 7, loyaltyPointsPerOrder: 10, warehouses: [], expenses: [], shifts: [] });
 function defaultData() {
-    const mk = (username, role, phone, email) => ({ username, passwordHash: hashPassword('123'), role, phone, email: email || '', mustChange: true });
+    const mk = (username, role, phone, email) => ({ username, passwordHash: hashPassword('123'), role, phone, email: email || '', mustChange: true, loyaltyPoints: 0 });
     return {
         users: [mk('manager', 'manager', '01001234567'), mk('client', 'client', '01001234568', 'client@example.com'),
             mk('cashier', 'cashier', '01007654321', 'cashier@example.com'), mk('technician', 'technician', '01001234569')],
-        techSeeded: true, requests: [], chats: [], logs: [], ratings: [], parts: [],
-        settings: { companyPhone: '01001234567', emailNotifications: { onCreate: false, onProgress: false, onComplete: false }, notificationEmail: '', warrantyDays: 30, lateDays: 7, pickupDays: 7 },
+        techSeeded: true, requests: [], chats: [], logs: [], ratings: [], parts: [], stockLog: [],
+        settings: DEFAULT_SETTINGS(),
         _srv: { lastBackup: '', backups: [] }
     };
 }
@@ -93,19 +94,30 @@ async function migrate(d) {
             u.passwordHash = hashPassword(u.password); delete u.password;
         }
         if (!u.passwordHash) { u.passwordHash = hashPassword(crypto.randomBytes(9).toString('hex')); u.mustChange = true; }
+        u.loyaltyPoints = Math.max(0, Math.round(Number(u.loyaltyPoints) || 0));
     }
     if (!d.techSeeded) {
         d.techSeeded = true;
         if (!d.users.some(u => u.role === 'technician') && !d.users.some(u => u.username === 'technician'))
-            d.users.push({ username: 'technician', passwordHash: hashPassword('123'), role: 'technician', phone: '01001234569', email: '', mustChange: true });
+            d.users.push({ username: 'technician', passwordHash: hashPassword('123'), role: 'technician', phone: '01001234569', email: '', mustChange: true, loyaltyPoints: 0 });
     }
-    for (const k of ['requests', 'chats', 'logs', 'ratings', 'parts']) if (!Array.isArray(d[k])) d[k] = [];
+    for (const k of ['requests', 'chats', 'logs', 'ratings', 'parts', 'stockLog']) if (!Array.isArray(d[k])) d[k] = [];
     delete d.activeSessions;
-    d.settings = Object.assign({ companyPhone: '01001234567', notificationEmail: '', emailNotifications: { onCreate: false, onProgress: false, onComplete: false }, warrantyDays: 30, lateDays: 7, pickupDays: 7 }, d.settings || {});
+    const ds = DEFAULT_SETTINGS(), oldS = (d.settings && typeof d.settings === 'object') ? d.settings : {};
+    const merged = Object.assign(ds, oldS);
+    merged.emailNotifications = Object.assign({ onCreate: false, onProgress: false, onComplete: false }, (oldS.emailNotifications && typeof oldS.emailNotifications === 'object') ? oldS.emailNotifications : {});
+    for (const k of ['warrantyDays', 'lateDays', 'pickupDays', 'loyaltyPointsPerOrder']) merged[k] = Math.max(0, Math.round(Number(merged[k]) || 0));
+    if (!Array.isArray(merged.warehouses)) merged.warehouses = [];
+    merged.warehouses = merged.warehouses.filter(w => w && SAFE_ID.test(String(w.id || ''))).slice(0, 30).map(w => ({ id: str(w.id, 40), name: str(w.name, 80).trim() || 'مخزن' }));
+    if (!Array.isArray(merged.expenses)) merged.expenses = [];
+    if (!Array.isArray(merged.shifts)) merged.shifts = [];
+    d.settings = merged;
     const old = d._srv || {};
     d._srv = { lastBackup: old.lastBackup || '', backups: Array.isArray(old.backups) ? old.backups : [] };
     for (const r of d.requests) {
         if (r.status === 'cashier_received' && r.techStatus === 'received') r.status = 'manager_accepted';
+        // الطلبات القديمة اللي اتسلمت قبل تفعيل نظام النقاط متاخدش نقاط بأثر رجعي
+        if (r.status === 'picked_up' && r.loyaltyAwarded === undefined) r.loyaltyAwarded = true;
         if (Array.isArray(r.images)) r.images = await extractImages(r.images);
     }
     return d;
@@ -152,6 +164,7 @@ async function getDb() {
     if (!ver) return initDb();
     if (cache.db && cache.ver === ver) return cache;
     const [v2, raw] = await pipe([['GET', K_VER], ['GET', K_DB]]);
+    if (!raw) { cache = { ver: null, db: null }; return initDb(); }
     cache = { ver: v2, db: JSON.parse(raw) };
     return cache;
 }
@@ -165,7 +178,7 @@ async function mutate(fn) {
         const next = out || work;
         const newVer = nextVer();
         const ok = await cmd(['EVAL', CAS, 2, K_VER, K_DB, ver, JSON.stringify(next), newVer]);
-        if (Number(ok) === 1) { cache = { ver: newVer, db: next }; viewCache.clear(); return next; }
+        if (Number(ok) === 1) { cache = { ver: newVer, db: next }; viewCache.clear(); publicCache = { phone: '', exp: 0 }; return next; }
         cache = { ver: null, db: null };
     }
     const e = new Error('تعارض في الحفظ، جرب تاني'); e.status = 409; throw e;
@@ -211,7 +224,7 @@ async function rateLimited(key, max, windowSec) {
 
 // ---------------------------------------------------------------- العرض حسب الدور
 const isGovClient = u => u.role === 'client' && u.clientType === 'gov';
-const pubUser = u => ({ username: u.username, role: u.role, clientType: isGovClient(u) ? 'gov' : '', isDept: isGovClient(u) && !!u.isDept, unitName: isGovClient(u) && u.isDept ? str(u.unitName, 80) : '', parent: isGovClient(u) && u.parent ? u.parent : '', phone: u.phone || '', email: u.email || '', mustChange: !!u.mustChange });
+const pubUser = u => ({ username: u.username, role: u.role, clientType: isGovClient(u) ? 'gov' : '', isDept: isGovClient(u) && !!u.isDept, unitName: isGovClient(u) && u.isDept ? str(u.unitName, 80) : '', parent: isGovClient(u) && u.parent ? u.parent : '', phone: u.phone || '', email: u.email || '', mustChange: !!u.mustChange, loyaltyPoints: Math.max(0, Number(u.loyaltyPoints) || 0) });
 // أسماء الحسابات اللي المستخدم يقدر يشوف أجهزتها: نفسه + (لو حساب إدارة) كل الوحدات التابعة له
 const ownedNames = (db, u) => { const s = new Set([u.username]); if (isGovClient(u) && u.isDept) for (const x of db.users) if (isGovClient(x) && x.parent === u.username) s.add(x.username); return s; };
 function viewFor(db, user, ver) {
@@ -220,17 +233,16 @@ function viewFor(db, user, ver) {
     const me = user.username, role = user.role, s = db.settings, out = { me: pubUser(user) };
     if (role === 'manager') {
         out.users = db.users.map(pubUser); out.requests = db.requests; out.chats = db.chats; out.logs = db.logs;
-        out.ratings = db.ratings; out.parts = db.parts; out.settings = s;
+        out.ratings = db.ratings; out.parts = db.parts; out.stockLog = db.stockLog; out.settings = s;
     } else if (role === 'cashier') {
         out.users = db.users.filter(u => u.role !== 'manager').map(pubUser); out.requests = db.requests.map(hideMgr);
         out.chats = db.chats.filter(c => c.sender === me || c.receiver === me); out.ratings = db.ratings;
-        out.parts = db.parts.map(({ cost, ...p }) => p); { const { expenses, shifts, ...pubS } = s; out.settings = pubS; }
+        out.parts = db.parts.map(({ cost, ...p }) => p); out.stockLog = db.stockLog; { const { expenses, shifts, ...pubS } = s; out.settings = pubS; }
     } else if (role === 'govviewer') {
-        const govUsers = db.users.filter(isGovClient);
-        const govNames = new Set(govUsers.map(u => u.username));
-        out.users = govUsers.map(pubUser);
-        out.requests = db.requests.filter(r => govNames.has(r.clientName)).map(r => {
-            const { internalNotes, payments, partsUsed, price, deposit, ...rest } = r;
+        // حساب مشاهدة فقط: يشوف كل الأجهزة بدون أي بيانات داخلية أو مالية
+        out.users = db.users.filter(u => u.role === 'client').map(u => ({ username: u.username, role: 'client', clientType: isGovClient(u) ? 'gov' : '', isDept: isGovClient(u) && !!u.isDept, unitName: isGovClient(u) && u.isDept ? str(u.unitName, 80) : '', parent: isGovClient(u) && u.parent ? u.parent : '' }));
+        out.requests = db.requests.map(r => {
+            const { internalNotes, payments, partsUsed, price, deposit, quote, techHandedBackAt, techHandedBackTs, loyaltyAwarded, techReport, ...rest } = r;
             return rest;
         });
     } else if (role === 'technician') {
@@ -241,7 +253,7 @@ function viewFor(db, user, ver) {
     } else {
         const owned = ownedNames(db, user);
         out.users = db.users.filter(u => u.role === 'cashier' || u.role === 'manager' || owned.has(u.username))
-            .map(u => ({ username: u.username, role: u.role, ...(isGovClient(u) ? { clientType: 'gov', isDept: !!u.isDept, unitName: u.isDept ? str(u.unitName, 80) : '', parent: u.parent || '' } : {}), phone: u === user ? u.phone || '' : '', email: u === user ? u.email || '' : '', mustChange: u === user && !!u.mustChange }));
+            .map(u => ({ username: u.username, role: u.role, ...(isGovClient(u) ? { clientType: 'gov', isDept: !!u.isDept, unitName: u.isDept ? str(u.unitName, 80) : '', parent: u.parent || '' } : {}), phone: u === user ? u.phone || '' : '', email: u === user ? u.email || '' : '', mustChange: u === user && !!u.mustChange, ...(owned.has(u.username) ? { loyaltyPoints: Math.max(0, Number(u.loyaltyPoints) || 0) } : {}) }));
         out.requests = db.requests.filter(r => owned.has(r.clientName)).map(r => {
             const { internalNotes, techHandedBackAt, techHandedBackTs, ...rest } = r;
             if (rest.partsUsed) rest.partsUsed = rest.partsUsed.map(p => ({ name: p.name, qty: p.qty }));
@@ -283,34 +295,14 @@ async function applyOps(db, user, rawOps, rejected, ctx) {
     if (ops.users && Array.isArray(ops.users.upsert)) ops.users.upsert = ops.users.upsert.filter(x => x && SAFE_USERNAME.test(String(x.username || '')));
     const me = user.username, role = user.role, isMgr = role === 'manager', isStaff = isMgr || role === 'cashier';
     const rej = w => rejected.push(w);
-    if (role === 'govviewer') {
-        for (const key of Object.keys(ops)) {
-            if (key !== 'requests') { rej('هذا الحساب مخصص لعرض وإضافة الأجهزة الحكومية فقط'); delete ops[key]; }
-        }
-    }
+    if (role === 'govviewer') { rej('حساب المشاهدة للعرض فقط'); return; }
 
     const R = ops.requests || {};
     for (const patch of (R.upsert || [])) {
         if (!patch || !patch.id) continue;
         const ex = db.requests.find(r => r.id === patch.id);
         if (!ex) {
-            if (role === 'govviewer') {
-                const targetName = str(patch.clientName, 40).trim();
-                const target = db.users.find(u => u.username === targetName && isGovClient(u));
-                if (!target) { rej('يمكن إضافة أجهزة للحسابات الحكومية فقط'); continue; }
-                const rec = {
-                    id: str(patch.id, 40), status: 'pending', progress: 0,
-                    deviceType: str(patch.deviceType, 100), category: str(patch.category, 80),
-                    serialNumber: str(patch.serialNumber, 100), priority: ['normal','medium','urgent'].includes(patch.priority) ? patch.priority : 'normal',
-                    deviceDetails: str(patch.deviceDetails, 1000), images: await extractImages(Array.isArray(patch.images) ? patch.images : []),
-                    clientName: target.username, createdBy: me, clientPhone: target.phone || '', clientEmail: target.email || '',
-                    unitName: target.isDept ? str(patch.unitName, 80).trim() : '',
-                    createdAt: str(patch.createdAt, 60) || new Date().toLocaleString('ar-EG'),
-                    createdAtTs: Number(patch.createdAtTs) || Date.now(), receivedByCashierAt: '', acceptedByManagerAt: '', completedAt: '', history: []
-                };
-                if (!rec.serialNumber) { rej('طلب بدون سيريال'); continue; }
-                db.requests.push(rec);
-            } else if (role === 'client') {
+            if (role === 'client') {
                 const rec = { status: 'pending', progress: 0, deviceType: '', receivedByCashierAt: '', acceptedByManagerAt: '', completedAt: '', history: [] };
                 for (const k of CLIENT_CREATE) if (patch[k] !== undefined) rec[k] = patch[k];
                 rec.clientName = me; rec.createdBy = me; rec.clientPhone = user.phone || '';
@@ -327,7 +319,6 @@ async function applyOps(db, user, rawOps, rejected, ctx) {
             continue;
         }
         const { id, __del, ...fields } = patch;
-        if (role === 'govviewer') { rej('حساب العرض الحكومي لا يمكنه تعديل الأجهزة أو حذفها'); continue; }
         if (isStaff) {
             for (const [k, v] of Object.entries(fields)) {
                 if (k === 'createdBy') continue;
@@ -386,16 +377,81 @@ async function applyOps(db, user, rawOps, rejected, ctx) {
     for (const l of (L.append || [])) db.logs.push({ timestamp: str(l.timestamp, 60), user: isMgr ? str(l.user, 40) : me, action: str(l.action, 300) });
     if (db.logs.length > 1000) db.logs = db.logs.slice(-1000);
 
+    const cleanStock = st => {
+        const out = {};
+        if (st && typeof st === 'object' && !Array.isArray(st)) for (const [k, v] of Object.entries(st).slice(0, 40)) {
+            if (SAFE_ID.test(String(k))) out[String(k)] = Math.max(0, Number(v) || 0);
+        }
+        return out;
+    };
     const P = ops.parts || {};
     for (const patch of (P.upsert || [])) {
         if (!patch || !patch.id) continue;
         const ex = db.parts.find(p => p.id === patch.id);
-        if (isMgr) { if (ex) { const { id, ...f } = patch; Object.assign(ex, f); } else db.parts.push({ ...patch }); }
-        else if ((role === 'cashier' || role === 'technician') && ex && patch.qty !== undefined) ex.qty = Math.max(0, Number(patch.qty) || 0);
+        if (isMgr) {
+            const clean = { ...patch };
+            if (clean.stock !== undefined) clean.stock = cleanStock(clean.stock);
+            if (clean.qty !== undefined) clean.qty = Math.max(0, Number(clean.qty) || 0);
+            if (ex) { const { id, ...f } = clean; Object.assign(ex, f); } else db.parts.push(clean);
+        } else if (isStaff && ex) {
+            // الكاشير/المدير: حركات المخزن بتعدّل الكمية والتوزيع على المخازن بس (من غير الأسعار)
+            if (patch.stock !== undefined) ex.stock = cleanStock(patch.stock);
+            if (patch.qty !== undefined) ex.qty = Math.max(0, Number(patch.qty) || 0);
+            else if (patch.stock !== undefined) ex.qty = Object.values(cleanStock(patch.stock)).reduce((a, n) => a + n, 0);
+        } else if (role === 'technician' && ex) {
+            // الفني بيخصم قطع على الطلبات المسندة له بس (الكمية + توزيع المخازن)
+            if (patch.stock !== undefined) ex.stock = cleanStock(patch.stock);
+            if (patch.qty !== undefined) ex.qty = Math.max(0, Number(patch.qty) || 0);
+            else if (patch.stock !== undefined) ex.qty = Object.values(cleanStock(patch.stock)).reduce((a, n) => a + n, 0);
+        }
     }
     if (isMgr) db.parts = db.parts.filter(p => !(P.remove || []).includes(p.id));
 
-    if (isMgr && ops.settings && ops.settings.set) Object.assign(db.settings, ops.settings.set);
+    // سجل حركات المخزن (للمدير والكاشير، والفني لحركات الاستخدام على طلباته فقط)
+    const SL = ops.stockLog || {};
+    for (const e of (SL.append || [])) {
+        if (!isStaff && role !== 'technician') { rej('غير مسموح بتسجيل حركة مخزون'); break; }
+        if (!e || !SAFE_ID.test(String(e.id || '')) || !['in', 'out', 'transfer', 'adjust', 'use'].includes(e.type)) continue;
+        if (role === 'technician') {
+            if (e.type !== 'use') continue;
+            const rqT = db.requests.find(r => r.id === String(e.ref || ''));
+            if (!rqT || rqT.sentToTech !== me) continue;
+        }
+        const entry = { id: str(e.id, 40), type: e.type, partId: str(e.partId, 40), partName: str(e.partName, 120), qty: Math.max(0, Number(e.qty) || 0), wh: str(e.wh, 40), by: me, ts: Number(e.ts) || Date.now(), date: str(e.date, 60) };
+        if (e.to) entry.to = str(e.to, 40);
+        if (e.before !== undefined) entry.before = Number(e.before) || 0;
+        if (e.after !== undefined) entry.after = Number(e.after) || 0;
+        if (e.cost !== undefined) entry.cost = Number(e.cost) || 0;
+        if (e.ref) entry.ref = str(e.ref, 40);
+        if (e.note) entry.note = str(e.note, 200);
+        db.stockLog.push(entry);
+    }
+    if (db.stockLog.length > 5000) db.stockLog = db.stockLog.slice(-5000);
+
+    if (isMgr && ops.settings && ops.settings.set && typeof ops.settings.set === 'object') {
+        const set = ops.settings.set, s = db.settings;
+        const ints = { warrantyDays: [0, 3650], lateDays: [1, 365], pickupDays: [1, 365], loyaltyPointsPerOrder: [0, 100000] };
+        for (const k of Object.keys(set)) {
+            if (k === 'companyPhone') s.companyPhone = str(set[k], 20).replace(/[^0-9+]/g, '');
+            else if (k === 'notificationEmail') s.notificationEmail = str(set[k], 100);
+            else if (k === 'emailNotifications' && set[k] && typeof set[k] === 'object') {
+                s.emailNotifications = Object.assign({ onCreate: false, onProgress: false, onComplete: false }, s.emailNotifications, { onCreate: !!set[k].onCreate, onProgress: !!set[k].onProgress, onComplete: !!set[k].onComplete });
+            } else if (k === 'warehouses' && Array.isArray(set[k])) {
+                s.warehouses = set[k].filter(w => w && SAFE_ID.test(String(w.id || ''))).slice(0, 30).map(w => ({ id: str(w.id, 40), name: str(w.name, 80).trim() || 'مخزن' }));
+            } else if (k === 'expenses' && Array.isArray(set[k])) s.expenses = set[k].slice(-3000);
+            else if (k === 'shifts' && Array.isArray(set[k])) s.shifts = set[k].slice(-500);
+            else if (k in ints) s[k] = Math.max(ints[k][0], Math.min(ints[k][1], Math.round(Number(set[k]) || 0)));
+        }
+    }
+
+    // نقاط الولاء: بتتحسب على السيرفر أول ما الطلب يتحول "تم التسليم" (مرة واحدة لكل طلب)
+    for (const rq of db.requests) {
+        if (rq.status !== 'picked_up' || rq.loyaltyAwarded) continue;
+        rq.loyaltyAwarded = true;
+        const pts = Math.max(0, Math.round(Number(db.settings.loyaltyPointsPerOrder) || 0));
+        const cu = db.users.find(u => u.username === rq.clientName && u.role === 'client');
+        if (cu && pts > 0) cu.loyaltyPoints = Math.max(0, Number(cu.loyaltyPoints) || 0) + pts;
+    }
 
     if (isMgr && ops.users) {
         for (const patch of (ops.users.upsert || [])) {
@@ -406,8 +462,9 @@ async function applyOps(db, user, rawOps, rejected, ctx) {
             if (!ex) {
                 if (!patch.password || String(patch.password).length < 4) { rej('كلمة مرور قصيرة'); continue; }
                 if (!['client', 'cashier', 'technician', 'manager', 'govviewer'].includes(patch.role)) { rej('دور غير صالح'); continue; }
-                db.users.push({ username: str(patch.username, 40), passwordHash: hashPassword(patch.password), role: patch.role, phone: phone || '', email: str(patch.email, 100), mustChange: true, ...(patch.role === 'client' && patch.clientType === 'gov' ? { clientType: 'gov', ...(patch.isDept ? { isDept: true, unitName: str(patch.unitName, 80).trim() } : (findDept(db, patch.parent) ? { parent: patch.parent } : {})) } : {}) });
+                db.users.push({ username: str(patch.username, 40), passwordHash: hashPassword(patch.password), role: patch.role, phone: phone || '', email: str(patch.email, 100), mustChange: true, loyaltyPoints: 0, ...(patch.role === 'client' && patch.clientType === 'gov' ? { clientType: 'gov', ...(patch.isDept ? { isDept: true, unitName: str(patch.unitName, 80).trim() } : (findDept(db, patch.parent) ? { parent: patch.parent } : {})) } : {}) });
             } else {
+                if (patch.loyaltyPoints !== undefined && ex.role === 'client') ex.loyaltyPoints = Math.max(0, Math.round(Number(patch.loyaltyPoints) || 0));
                 if (patch.unitName !== undefined && isGovClient(ex) && ex.isDept) ex.unitName = str(patch.unitName, 80).trim();
                 if (phone !== undefined) ex.phone = phone;
                 if (patch.email !== undefined) ex.email = str(patch.email, 100);
@@ -467,6 +524,10 @@ async function currentUser(req) {
     return { user, session: s };
 }
 const needManager = u => { if (u.role !== 'manager') throw fail(403, 'للمدير فقط'); };
+async function killOtherSessions(keepUsername) {
+    const { db } = await getDb();
+    for (const u of db.users) if (u.username !== keepUsername) await killSessions(u.username);
+}
 
 const routes = {
     'GET public': async (req, res) => {
@@ -480,7 +541,8 @@ const routes = {
         if (!loginId || !password) return send(res, 400, { error: 'أدخل اسم المستخدم وكلمة المرور' });
         if (await rateLimited(`login:${ipOf(req)}:${sha256(loginId).slice(0, 16)}`, 8, 600)) return send(res, 429, { error: 'محاولات كتير، استنى 10 دقايق وجرب تاني' });
         const { db } = await getDb();
-        const u = db.users.find(x => x.username === loginId || (x.phone && x.phone === loginId));
+        const loginPhone = normPhone(loginId);
+        const u = db.users.find(x => x.username === loginId) || (loginPhone.length >= 8 ? db.users.find(x => x.phone && normPhone(x.phone) === loginPhone) : null);
         if (!u) return send(res, 401, { error: '❌ اسم المستخدم أو رقم الموبايل غير صحيح' });
         if (!(await verifyPasswordAsync(password, u.passwordHash))) return send(res, 401, { error: '❌ كلمة المرور غير صحيحة' });
         send(res, 200, { token: await createSession(u.username), user: pubUser(u) });
@@ -505,7 +567,7 @@ const routes = {
             err = null;
             if (db.users.some(u => u.username === username)) { err = [409, '❌ هذا الاسم موجود بالفعل']; return db; }
             if (db.users.some(u => u.phone === phone)) { err = [409, '❌ هذا الرقم موجود بالفعل']; return db; }
-            db.users.push({ username, passwordHash: hashPassword(password), role: 'client', phone, email: str(b.email, 100).replace(/[<>]/g, ''), mustChange: false });
+            db.users.push({ username, passwordHash: hashPassword(password), role: 'client', phone, email: str(b.email, 100).replace(/[<>]/g, ''), mustChange: false, loyaltyPoints: 0 });
             return db;
         });
         if (err) return send(res, err[0], { error: err[1] });
@@ -526,16 +588,14 @@ const routes = {
 
     'GET data': async (req, res) => {
         const s = await authSession(req);
-        const ver = await cmd(['GET', K_VER]);
+        const { db, ver } = await getDb();
         const etag = `"${ver}-${sha256(s.username).slice(0, 12)}"`;
         res.setHeader('Cache-Control', 'no-cache'); res.setHeader('ETag', etag);
         if (ver && req.headers['if-none-match'] === etag) return res.status(304).end();
-        const { db, ver: v2 } = await getDb();
         const user = db.users.find(u => u.username === s.username);
         if (!user) throw fail(401, 'الحساب غير موجود', 'invalid');
-        res.setHeader('ETag', `"${v2}-${sha256(s.username).slice(0, 12)}"`);
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.status(200).send(viewFor(db, user, v2));
+        res.status(200).send(viewFor(db, user, ver));
     },
 
     'POST sync': async (req, res) => {
@@ -561,7 +621,7 @@ const routes = {
         const id = str(req.query.id, 60).trim(), phone = normPhone(req.query.phone);
         const brief = r => ({ id: r.id, deviceType: r.deviceType || '', unitName: r.unitName || '', status: r.status, progress: r.progress || 0, createdAt: r.createdAt || '' });
         if (!id && phone.length >= 8) return send(res, 200, { list: db.requests.filter(r => normPhone(r.clientPhone) === phone).slice(-20).reverse().map(brief) });
-        const r = db.requests.find(x => x.id === id);
+        const r = id ? db.requests.find(x => String(x.id || '').toLowerCase() === id.toLowerCase()) : null;
         if (!r) return send(res, 404, { error: '❌ مفيش طلب بالرقم ده' });
         const t = { id: r.id, deviceType: r.deviceType || '', unitName: r.unitName || '', serialNumber: '***' + String(r.serialNumber || '').slice(-3), status: r.status, progress: r.progress || 0, priority: r.priority,
             createdAt: r.createdAt, receivedByCashierAt: r.receivedByCashierAt, techStatus: r.techStatus, techReceivedAt: r.techReceivedAt, completedAt: r.completedAt, pickedUpAt: r.pickedUpAt, eta: r.eta || '' };
@@ -606,6 +666,7 @@ const routes = {
         if (!raw) return send(res, 404, { error: 'النسخة غير موجودة (أو انتهت صلاحيتها)' });
         const restored = await migrate(JSON.parse(raw));
         await mutate(async db => { restored._srv = db._srv; return restored; });
+        await killOtherSessions(user.username).catch(() => {});
         send(res, 200, { ok: true });
     },
     'GET export': async (req, res) => {
@@ -633,12 +694,14 @@ const routes = {
         if (!b || !Array.isArray(b.users) || !b.users.some(u => u.role === 'manager')) return send(res, 400, { error: 'ملف غير صالح (لازم يحتوي على حساب مدير)' });
         const imported = await migrate(b);
         await mutate(async db => { imported._srv = db._srv; return imported; });
+        await killOtherSessions(user.username).catch(() => {});
         send(res, 200, { ok: true });
     },
     'POST reset': async (req, res) => {
         const { user } = await currentUser(req); needManager(user);
         const fresh = await migrate(defaultData());
         await mutate(async db => { fresh._srv = db._srv; return fresh; });
+        await killOtherSessions(user.username).catch(() => {});
         send(res, 200, { ok: true });
     }
 };
